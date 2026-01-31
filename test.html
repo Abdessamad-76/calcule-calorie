@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="Abdessamad">
+<title>Calculateur de Calories Multi-Étapes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  p.subtitle {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #555;
+  }
+
+  .step {
+    display: none;
+    margin-bottom: 20px;
+  }
+
+  .step.active {
+    display: block;
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+  }
+
+  .card {
+    flex: 1 1 calc(50% - 15px);
+    background: #f0f3f7;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    user-select: none;
+  }
+
+  .card.selected {
+    background: #4caf50;
+    color: #fff;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+  }
+
+  .button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(90deg,#ff5f6d,#ff9966);
+    color: #fff;
+    border: none;
+    font-size: 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+  }
+
+  .button:hover {
+    opacity: 0.9;
+  }
+
+  .result {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ff5722;
+    margin-top: 20px;
+  }
+
+  @media(max-width:600px){
+    .cards { flex-direction: column; }
+    .card { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Calcul des calories journalières</h1>
+  <p class="subtitle">Pour effectuer un calcul exact, nous avons besoin de quelques infos de votre part.</p>
+
+  <!-- Étape 1 : Sexe -->
+  <div class="step active" id="step1">
+    <h2>À quel genre appartenez-vous ?</h2>
+    <div class="cards">
+      <div class="card" onclick="selectOption('sex','male',this)">Un homme</div>
+      <div class="card" onclick="selectOption('sex','female',this)">Une femme</div>
+    </div>
+  </div>
+
+  <!-- Étape 2 : Âge -->
+  <div class="step" id="step2">
+    <h2>Quel âge avez-vous ?</h2>
+    <input type="number" id="age" min="1" max="120" placeholder="Votre âge">
+  </div>
+
+  <!-- Étape 3 : Taille -->
+  <div class="step" id="step3">
+    <h2>Combien mesurez-vous ?</h2>
+    <input type="number" id="height" min="50" max="250" placeholder="Taille en cm">
+  </div>
+
+  <!-- Étape 4 : Poids -->
+  <div class="step" id="step4">
+    <h2>Combien pesez-vous ?</h2>
+    <input type="number" id="weight" min="10" max="300" placeholder="Poids en kg">
+  </div>
+
+  <!-- Étape 5 : Activité -->
+  <div class="step" id="step5">
+    <h2>Évaluez votre activité journalière</h2>
+    <div class="cards">
+      <div class="card" onclick="selectOption('activity',1.2,this)">
+        Peu actif<br><small>Assis la plupart du temps (bureau)</small>
+      </div>
+      <div class="card" onclick="selectOption('activity',1.375,this)">
+        Moyennement actif<br><small>Debout la plupart du temps</small>
+      </div>
+      <div class="card" onclick="selectOption('activity',1.55,this)">
+        Actif<br><small>Marche beaucoup ou travail physique léger</small>
+      </div>
+      <div class="card" onclick="selectOption('activity',1.725,this)">
+        Très actif<br><small>Travail très physique</small>
+      </div>
+    </div>
+  </div>
+
+  <button class="button" id="nextBtn" onclick="nextStep()">Suivant</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+let currentStep = 1;
+let userData = {};
+
+function selectOption(key,value,el){
+  userData[key] = value;
+  const siblings = el.parentNode.children;
+  for(let s of siblings) s.classList.remove('selected');
+  el.classList.add('selected');
+}
+
+function nextStep(){
+  // Vérifier si l'input est rempli pour les étapes 2-4
+  if(currentStep >= 2 && currentStep <= 4){
+    const input = document.querySelector(`#step${currentStep} input`);
+    if(!input.value){
+      alert("Veuillez remplir ce champ avant de continuer");
+      return;
+    }
+    if(currentStep === 2) userData.age = parseInt(input.value);
+    if(currentStep === 3) userData.height = parseFloat(input.value);
+    if(currentStep === 4) userData.weight = parseFloat(input.value);
+  }
+
+  // Étape suivante
+  document.getElementById(`step${currentStep}`).classList.remove('active');
+  currentStep++;
+
+  if(currentStep <= 5){
+    document.getElementById(`step${currentStep}`).classList.add('active');
+    if(currentStep === 5) document.getElementById('nextBtn').textContent = "Calculer l'apport calorique";
+  } else {
+    calculateCalories();
+  }
+}
+
+function calculateCalories(){
+  const {age,sex,weight,height,activity} = userData;
+  let bmr;
+  if(sex === 'male'){
+    bmr = 10*weight + 6.25*height - 5*age + 5;
+  } else {
+    bmr = 10*weight + 6.25*height - 5*age -161;
+  }
+  const calories = Math.round(bmr*activity);
+  document.getElementById('result').textContent = `Votre besoin calorique quotidien : ${calories} kcal`;
+  document.getElementById('nextBtn').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
+
